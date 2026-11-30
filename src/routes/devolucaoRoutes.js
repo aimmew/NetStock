@@ -1,0 +1,12 @@
+const router = require('express').Router();
+const requireAuth = require('../middlewares/requireAuth');
+const requireManager = require('../middlewares/requireManager');
+const controller = require('../controllers/devolucaoController');
+router.use(requireAuth);
+router.get('/',controller.listar);
+router.get('/:id',controller.buscar);
+router.post('/',requireManager,controller.criar);
+router.put('/:id',requireManager,controller.atualizar);
+router.patch('/:id',requireManager,controller.atualizar);
+router.delete('/:id',requireManager,controller.excluir);
+module.exports=router;

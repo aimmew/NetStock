@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Material {
+  id               Int                 @id @default(autoincrement())
+  nome             String
+  quantidade       Int                 @default(0)
+  classificacao    String
+  aptoReutilizacao Boolean?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  entradas         Entrada[]
+  saidas           Saida[]
+  devolucoes       DevolucaoComodato[]
+  ajustes          AjusteEstoque[]
+}
+
+model Entrada {
+  id          Int      @id @default(autoincrement())
+  materialId  Int
+  quantidade  Int
+  observacao  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  @@index([materialId])
+}
+
+model Saida {
+  id          Int      @id @default(autoincrement())
+  materialId  Int
+  quantidade  Int
+  observacao  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  @@index([materialId])
+}
+
+// RF05: devoluções de equipamentos em comodato. Somente aptos entram no saldo disponível.
+model DevolucaoComodato {
+  id                Int      @id @default(autoincrement())
+  materialId        Int
+  quantidade        Int
+  aptoReutilizacao  Boolean
+  observacao        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  material          Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  @@index([materialId])
+}
+
+// Complemento de RF06: correções justificadas de contagem, registradas com histórico.
+model AjusteEstoque {
+  id          Int      @id @default(autoincrement())
+  materialId  Int
+  tipo        String   // ACRESCIMO ou REDUCAO
+  quantidade  Int
+  motivo      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  material    Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  @@index([materialId])
+}
+
+model Usuario {
+  id           Int                 @id @default(autoincrement())
+  nome         String
+  email        String              @unique
+  senhaHash    String
+  perfil       String              @default("CONSULTA") // GERENTE ou CONSULTA
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  recuperacoes RecuperacaoSenha[]
+}
+
+model RecuperacaoSenha {
+  id         Int      @id @default(autoincrement())
+  usuarioId  Int
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime @default(now())
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  @@index([usuarioId])
+}
